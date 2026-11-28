@@ -2,7 +2,14 @@
 
 Aplikacja Wspólnoty Szafarzy Nadzwyczajnych Komunii Świętej – Parafia bł. Karoliny Kózkówny w Tychach.
 
-Strony: Strona główna, Harmonogram, Planner wizyt, Nasi Chorzy, Obrzęd Komunii Świętej (także krok po kroku), Nasza Wspólnota, Ustawienia – w wersji na komputer i telefon. Aplikacja jest publiczna (bez logowania).
+Strony: Strona główna, Harmonogram, Planner wizyt, Nasi Chorzy, Obrzęd Komunii Świętej (także krok po kroku), Nasza Wspólnota, Ustawienia. Każda strona ma jeden adres i dwa układy – na komputer i na telefon – przełączane na żywo zależnie od szerokości okna (granica: 900 px).
+
+## Dostęp
+
+- **Hasło wspólnoty** (`COMMUNITY_ENTRY`) chroni całą aplikację: strony, dane chorych, harmonogram i wszystkie zapisy. Po jednym zalogowaniu urządzenie dostaje ciasteczko ważne 400 dni, odnawiane przy korzystaniu – na swoim telefonie szafarz loguje się praktycznie raz. „Wyloguj z tego urządzenia” jest w stopce strony głównej; usuwa ciasteczko i kopię danych z urządzenia. **Zmiana hasła wylogowuje wszystkie urządzenia.** Bez ustawionej zmiennej aplikacja jest niedostępna.
+- **Hasło Ustawień** (`SETTING_ENTRY`) – dodatkowo dla strony Ustawienia; wejście ważne 8 godzin, „Wyjdź z ustawień” kończy je od razu.
+- Po 10 błędnych hasłach z jednego adresu – 15 minut blokady. Ciasteczka: `HttpOnly`, `SameSite=Lax`, `Secure`, podpisane HMAC z kluczem wyprowadzonym z hasła.
+- Rozmycie nazwisk chorych to tylko ochrona przed podglądaniem ekranu (np. w tramwaju): przycisk „Odkryj nazwiska” / oko odkrywa je od razu, bez kodu. Domyślny stan ustawia się w Ustawieniach.
 
 ## Gdzie są dane
 
@@ -11,70 +18,101 @@ Strony: Strona główna, Harmonogram, Planner wizyt, Nasi Chorzy, Obrzęd Komuni
 | Tabela | Zawartość |
 |---|---|
 | `sz_terminy`, `sz_przydzialy` | harmonogram wizyt: terminy i szafarz każdego osiedla (planowy i aktualny po zamianie) |
-| `sz_zmiany_szafarzy` | log zmian harmonogramu (kto, na kogo, kiedy) |
+| `sz_zmiany_szafarzy` | historia zmian harmonogramu (kto, na kogo, kiedy) – zapisuje ją serwer |
 | `sz_szafarze` | lista szafarzy |
 | `sz_osiedla` | lista osiedli |
-| `sz_chorzy` | chorzy z atrybutami (adres, piętro, uwagi, osiedle) |
+| `sz_chorzy` | chorzy z atrybutami (adres, piętro, uwagi, osiedle); identyfikator (UUID) nadaje baza |
 | `sz_wizyty` | zaplanowane wizyty |
-| `sz_atrybuty` | ustawienia aplikacji, np. `nazwiska_ukryte` – czy nazwiska chorych są domyślnie ukryte (domyślnie `false`) |
-| `sz_logs` | log interakcji: każdy zapis do bazy oraz odkrycie/ukrycie nazwisk chorych – opis czynności (`opis`), co zmieniono na jaką wartość (`zmiana`), czas (`czas`), IP zmieniającego (`adres_ip`) |
+| `sz_atrybuty` | ustawienia aplikacji: `nazwiska_ukryte`, `retencja_miesiecy` (okres przechowywania logu i historii) oraz `wersja_schematu` |
+| `sz_logs` | log interakcji: każdy zapis do bazy oraz odkrycie/ukrycie nazwisk – opis czynności (`opis`), co zmieniono na jaką wartość (`zmiana`), czas (`czas`), IP (`adres_ip`) |
 
-**Kod** – stałe treści: `static/tresci.js` (opis wspólnoty, spotkania, opiekun, dane kancelarii, uwagi do harmonogramu, stałe święta, teksty obrzędów) oraz cały interfejs w `views/`.
+**Kod** – stałe treści: `static/tresci.js` (opis wspólnoty, spotkania, opiekun, dane kancelarii, uwagi do harmonogramu, teksty obrzędów), kalendarz liturgiczny `static/liturgia.js` oraz interfejs w `views/` i `static/strony/`.
 
-**API** – „Słowo na dziś” serwer pobiera na bieżąco ze strony Archidiecezji Katowickiej (`/api/slowo`, krótko trzymane w pamięci). Gdy strona nie odpowiada, aplikacja pokazuje datę, dzień liturgiczny i link do czytań.
+**API** – „Słowo na dziś” serwer pobiera ze strony Archidiecezji Katowickiej (`/api/slowo`, krótko w pamięci). Strona pokazuje się od razu, a czytania dochodzą, gdy przyjdą; gdy źródło nie odpowiada – data, dzień liturgiczny i link.
 
-## Ustawienia
+**Okres przechowywania**: log interakcji i historia zmian harmonogramu są usuwane po 12 miesiącach (zmiana w Ustawieniach: 6/12/24/36). Sprzątanie działa przy każdym wdrożeniu, przy starcie serwera i raz na dobę. Okres warto uzgodnić z proboszczem i inspektorem ochrony danych archidiecezji – dane o chorych przyjmujących Komunię w domu wymagają szczególnej ochrony (Dekret ogólny KEP z 13.03.2018).
 
-**Wejście chronione hasłem** ze zmiennej środowiskowej `SETTING_ENTRY` (Heroku → Settings → Config Vars). Po podaniu hasła wejście jest ważne 8 godzin (podpisane ciasteczko; zmiana `SETTING_ENTRY` unieważnia wszystkie wejścia). Link „Wyjdź z ustawień” kończy je od razu. Po 10 błędnych próbach z jednego adresu – 15 minut blokady. Bez ustawionej zmiennej Ustawienia są niedostępne. Hasło chroni zarówno strony, jak i API `/api/ustawienia`; reszta aplikacji pozostaje publiczna.
+## Zapis danych i praca kilku osób naraz
 
-Strona **Ustawienia** (kafelek na stronie głównej, na telefonie także w menu ☰) ma przełącznik **„Domyślnie ukrywaj nazwiska chorych”** (zapisywany w `sz_atrybuty`; od niego zależy, czy na liście chorych i w Plannerze nazwiska są na starcie rozmyte) oraz pozwala dodawać, zmieniać („Zmień”) i usuwać:
+Strony zapisują zmiany pojedynczymi operacjami REST (jedna operacja = jeden rekord) – `static/sync.js` porównuje dane na stronie z ostatnim stanem potwierdzonym przez serwer i wysyła kolejne operacje:
 
-- **szafarzy** – zmiana nazwiska i imienia; usunąć można tylko szafarza bez przydziałów od dziś; jeśli był w minionych terminach, znika z list, a jego nazwisko zostaje w historii,
-- **osiedla** – zmiana nazwy i kodu (zmiana kodu przenosi chorych, wizyty, przydziały i historię); usunąć można tylko osiedle bez chorych; nowe osiedle pojawia się we wszystkich terminach bez szafarza („brak”) – przypisuje się go w Harmonogramie,
-- **terminy harmonogramu** – zmiana daty (razem z wizytami i przydziałami), nazwy i szafarzy (każda zmiana szafarza trafia do logu zmian harmonogramu); nowy termin wymaga nazwy dnia i szafarza dla każdego osiedla; usunięcie terminu usuwa też zaplanowane na ten dzień wizyty.
+| Operacja | Zapytanie | Konflikt |
+|---|---|---|
+| dodanie chorego | `POST /api/chorzy` → `{ id, wersja }` | – (id nadaje baza) |
+| zmiana chorego | `PUT /api/chorzy/:id` z `wersja` | 409, gdy ktoś zmienił tego chorego w międzyczasie |
+| usunięcie chorego | `DELETE /api/chorzy/:id` (razem z wizytami) | – (ponowne usunięcie → 200) |
+| wizyta | `PUT /api/wizyty/:data/:id` `{ osiedle }`, `DELETE /api/wizyty/:data/:id` | 404, gdy chorego już nie ma |
+| zamiana szafarza | `PUT /api/przydzialy/:data/:osiedle` `{ szafarz, poprzedni }` (pusty `szafarz` = powrót do harmonogramu) | 409, gdy `poprzedni` nie zgadza się z bazą |
+| odczyt | `GET /api/stan` → harmonogram, chorzy z wersjami, wizyty, zamiany, historia, skrót stanu | |
 
-**Log zmian** (na dole Ustawień, tylko do odczytu) pokazuje 100 najnowszych wpisów z `sz_logs` – czas, czynność, zmianę (np. `nazwisko: „Mosio” → „Mosiołek”`) i IP – a przycisk „Doczytaj kolejne 100” wczytuje starsze. Wpis powstaje przy każdym zapisie danych: chorzy (dodanie, zmiana pól ze starą i nową wartością, usunięcie), wizyty (zaplanowanie, przeniesienie, usunięcie), zamiany szafarzy w harmonogramie oraz wszystkie zmiany z Ustawień. Logowane jest też odkrycie i ukrycie nazwisk chorych (na liście chorych i w Plannerze), choć nie zmienia danych. IP pochodzi z nagłówka `X-Forwarded-For` (Heroku), a gdy go brak – z połączenia.
+Dwie osoby pracujące równocześnie nie przeszkadzają sobie; konflikt pojawia się tylko przy zmianie tego samego chorego lub tego samego przydziału – wtedy strona pokazuje komunikat i wczytuje aktualne dane bez przeładowania. Cudze zmiany pojawiają się same (co minutę i po powrocie do karty). Stan zapisu widać na dole ekranu („Zapisywanie…”, „Zapisano”); błąd zostaje na ekranie z przyciskiem „Spróbuj ponownie”, a bez zasięgu zmiana zapisze się sama po powrocie połączenia.
 
-API: `GET /api/ustawienia`, `PUT /api/ustawienia/atrybuty/nazwiska_ukryte` (`{"wartosc": true|false}`), `POST /api/ustawienia/{szafarze|osiedla|terminy}`, `PUT` i `DELETE` na `/api/ustawienia/szafarze/:id`, `/osiedla/:kod`, `/terminy/:data`, `GET /api/ustawienia/logi?przed=<id>` (100 wpisów starszych niż `id` + `wiecej`). Zdarzenia nazwisk: `POST /api/zdarzenie` (`{"nazwiska": "odkryte"|"ukryte", "strona": …}`, publiczne, z limitem 60/min na adres).
+Ustawienia: `GET /api/ustawienia`, `PUT /api/ustawienia/atrybuty/{nazwiska_ukryte|retencja_miesiecy}`, `POST /api/ustawienia/{szafarze|osiedla|terminy}`, `PUT` i `DELETE` na `/api/ustawienia/szafarze/:id`, `/osiedla/:kod`, `/terminy/:data`, `GET /api/ustawienia/logi?przed=<id>`. Zdarzenia nazwisk: `POST /api/zdarzenie`.
+
+Każdy zapis wymaga nagłówka `X-Requested-With: szafarz` i tej samej domeny (`Origin`); limit 300 zapisów na 10 minut z jednego adresu.
+
+## Praca bez zasięgu
+
+Service worker (`static/sw.js`) trzyma na urządzeniu kopię stron, skryptów, czcionek i ostatnich danych. Bez połączenia aplikacja działa z tej kopii (z paskiem „Brak połączenia – wyświetlam dane zapisane na tym urządzeniu (data)”). Kopia powstaje tylko po zalogowaniu; Ustawienia i logowanie nie są zapisywane. Wylogowanie usuwa kopię.
+
+## Bezpieczeństwo
+
+- `Content-Security-Policy`: skrypty, czcionki i połączenia tylko z serwera aplikacji (`script-src 'self'`, bez skryptów w treści stron), bez ramek; do tego HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`.
+- Czcionki Lato i Fondamento są na serwerze aplikacji (`static/fonts`, licencja SIL OFL) – przeglądarka nie łączy się z Google.
+- IP (limity, log): na Heroku ostatni wpis `X-Forwarded-For`, który dopisuje router i którego nie da się podrobić; lokalnie adres połączenia.
+- Wszystkie zapytania SQL są parametryzowane; zapisy w transakcjach z blokadą doradczą.
+
+## Wygląd (CSS)
+
+`static/style.css`: czcionki, tokeny (kolory marki, tekstu, teł i linii, skala czcionek `--fs-*`, odstępy `--od-*`) oraz klasy komponentów (`.pole`, `.etykieta`, `.przycisk`, `.przycisk-maly`, `.naglowek-sekcji`, `.awatar`, `.nav-link`, …). W szablonach kolory i małe czcionki są zawsze tokenami `var(--…)`. Najmniejszy tekst ma 13 px (etykiety pomocnicze), obramowania pól mają kontrast ≥ 3:1, a fokus – wyraźną obwódkę 3 px. `tools/css_tokeny.py` zamienia style nowego szablonu na tokeny i klasy.
 
 ## Operacje na bazie przy wdrożeniu
 
 `Procfile` ma fazę `release: node db/deploy.js` – Heroku wykonuje ją przy każdym wdrożeniu, zanim uruchomi nową wersję. Skrypt w jednej transakcji:
 
-1. tworzy brakujące tabele (`db/schema.sql`),
-2. w pustej bazie wczytuje dane startowe – osiedla, szafarzy i harmonogram 15.11.2026–9.05.2027 z pliku XLS (`db/dane-startowe.sql`),
-3. pozwala na osiedla bez przypisanego szafarza (`szafarz_planowy_id` może być pusty),
-4. jeśli nie ma jeszcze żadnych chorych, a istnieje tabela pierwszej wersji `szafarz_store`, przenosi z niej chorych, wizyty i zmiany,
-5. usuwa tabele, których aplikacja już nie używa: `sz_dziennik`, `sz_migracje`, `sz_obrzedy`, `sz_obrzedy_kroki`, `sz_slowo_na_dzis`, `sz_swieta_stale`, `sz_ustawienia`, `sz_uwagi_harmonogramu`, `sz_wersja`, `szafarz_audit`, `szafarz_config`, `szafarz_store`, `szafarz_users`.
+1. wykonuje brakujące migracje z `db/migracje/` (numer ostatniej jest w `sz_atrybuty.wersja_schematu`; baza sprzed wersjonowania przechodzi wszystkie – są idempotentne),
+2. w pustej bazie wczytuje dane startowe – osiedla, szafarzy i harmonogram 15.11.2026–9.05.2027 (`db/dane-startowe.sql`),
+3. usuwa tabele, których aplikacja już nie używa (poprzednie wersje),
+4. usuwa wpisy logu i historii starsze niż okres przechowywania.
 
-Przy błędzie transakcja jest wycofywana, baza zostaje bez zmian, a Heroku nie uruchamia nowej wersji. Skrypt można bezpiecznie wykonywać wielokrotnie. Ręcznie: `npm run db` (z ustawionym `DATABASE_URL`).
+Przy błędzie transakcja jest wycofywana, baza zostaje bez zmian, a Heroku nie uruchamia nowej wersji. Nowa zmiana schematu = nowy plik `db/migracje/NNN_opis.sql` (kolejny numer, `IF NOT EXISTS` / `ON CONFLICT`). Ręcznie: `npm run db` (z ustawionym `DATABASE_URL`).
 
 ## Wdrożenie na Heroku
 
-Aplikacja potrzebuje bazy Heroku Postgres podłączonej jako `DATABASE_URL`:
-
 ```bash
-heroku addons:attach aftech::DATABASE -a szafarz --as DATABASE
-git push heroku main          # albo w panelu: Deploy → GitHub → Deploy Branch
+heroku addons:attach aftech::DATABASE -a szafarz --as DATABASE   # baza podłączona jako DATABASE_URL
+heroku config:set COMMUNITY_ENTRY='…' SETTING_ENTRY='…' -a szafarz
 ```
 
-Wymagane do Ustawień: `SETTING_ENTRY` – hasło do strony Ustawienia.
+Wdrożenie: Deploy → GitHub → gałąź `main`. Przy włączonych automatycznych wdrożeniach zaznacz „Wait for CI to pass before deploy” – wtedy Heroku wdraża tylko po zielonych testach z GitHub Actions.
 
-Opcjonalnie: `REVEAL_CODE` – kod do odkrywania nazwisk chorych (domyślnie 1234).
+Kopie zapasowe bazy (baza należy do aplikacji `aftech`):
 
-Kopie zapasowe: `heroku pg:backups:schedule DATABASE_URL --at "03:00 Europe/Warsaw" -a NAZWA-APLIKACJI-Z-BAZĄ`.
+```bash
+heroku pg:backups:schedules -a aftech                                  # czy kopie są włączone
+heroku pg:backups:schedule DATABASE_URL --at "03:00 Europe/Warsaw" -a aftech
+heroku pg:backups:capture -a aftech                                    # kopia teraz
+heroku pg:backups:restore <ID-kopii> DATABASE_URL -a aftech            # odtworzenie (nadpisuje bazę!)
+```
 
 ## Budowa
 
-- `server.js` – serwer: strony z `views/`, pliki z `static/`, API `/api/state` (dane z bazy i zapis zmian) i `/api/slowo`.
-- `lib/db.js` – odczyt i zapis danych w bazie (z ochroną przed nadpisaniem cudzych zmian przy równoczesnym zapisie).
-- `lib/slowo.js` – pobieranie „Słowa na dziś”.
-- `lib/ustawienia.js`, `static/ustawienia.js` – strona Ustawienia (serwer i widok); `lib/wejscie.js` – hasło do Ustawień.
-- `db/` – schemat, dane startowe i operacje wykonywane przy wdrożeniu.
-- `views/*.html` – widoki stron, `static/runtime.js` – silnik widoków w przeglądarce.
+- `server.js` – serwer: logowanie, strony z `views/`, pliki z `static/` (ETag, gzip), API.
+- `lib/chorzy.js` – operacje REST na chorych, wizytach i przydziałach (walidacja, konflikty, log); `lib/ustawienia.js` – Ustawienia.
+- `lib/db.js` – odczyt danych, log interakcji, okres przechowywania; `lib/wejscie.js` – hasła i ciasteczka; `lib/http.js` – pomocnicze (IP, limity, pochodzenie); `lib/slowo.js` – Słowo na dziś.
+- `db/` – migracje, dane startowe i operacje przy wdrożeniu.
+- `views/*.html` – szablony stron (`#tpl-komputer`, `#tpl-telefon`); `static/strony/*.js` – logika stron, wspólna dla obu układów.
+- `static/runtime.js` – silnik stron (szablony → Preact, zapis, komunikaty), `static/sync.js` – synchronizacja, `static/vendor/preact.js` – Preact 10.25.4 (MIT), `static/sw.js` – praca bez zasięgu.
+- `tools/ustawienia_widok.py` – generator części Ustawień w `views/Ustawienia.html` (`npm run widok:ustawienia`).
 
-Lokalnie: `DATABASE_URL=postgres://localhost/szafarz DATABASE_SSL=false npm run db && npm start` → http://localhost:3000
+## Uruchomienie lokalne i testy
 
-## Uwaga: dane są publiczne
+```bash
+npm install
+DATABASE_URL=postgres://localhost/szafarz DATABASE_SSL=false npm run db
+DATABASE_URL=postgres://localhost/szafarz DATABASE_SSL=false COMMUNITY_ENTRY=test SETTING_ENTRY=test npm start   # http://localhost:3000
+```
 
-Aplikacja nie ma logowania. Każdy, kto zna adres strony, może odczytać i zmienić wszystkie dane – także imiona, nazwiska, adresy i uwagi o chorych (kod odkrywania nazwisk działa tylko na ekranie). Informacja, że ktoś przyjmuje Komunię w domu z powodu choroby, to dane o zdrowiu (art. 9 RODO) – przed wpisaniem prawdziwych danych uzgodnij to z parafią.
+Testy (`npm test`): jednostkowe (`node --test`, bez bazy) oraz 8 zestawów przeglądarkowych i API w `test/e2e` – każdy na świeżej bazie, z własnym serwerem. Wymagają PostgreSQL (`TEST_DATABASE_URL`, domyślnie `postgres://postgres@127.0.0.1:5432/postgres`), klienta `psql` i Playwright z Chromium (`npm install --no-save playwright && npx playwright install chromium`). Wybrane zestawy: `node test/uruchom.js 05 07`. GitHub Actions (`.github/workflows/testy.yml`) uruchamia całość przy każdym pushu.
+
+Zależności: `pg` przypięty do wersji 8.13.1. Plik `package-lock.json` warto wygenerować (`npm install`) i dodać do repozytorium – wtedy Heroku i CI instalują dokładnie te same wersje.

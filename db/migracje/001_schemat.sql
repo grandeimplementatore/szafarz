@@ -1,4 +1,4 @@
--- Schemat bazy aplikacji Szafarz 3.0 (wykonywany przy każdym wdrożeniu – tworzy tylko brakujące tabele).
+-- Migracja 001: schemat bazy aplikacji Szafarz 3.0 (idempotentny – baza sprzed wersjonowania przechodzi go bez zmian).
 -- W bazie są wyłącznie: osiedla, szafarze, harmonogram (terminy i przydziały z zamianami),
 -- historia zmian harmonogramu, chorzy, zaplanowane wizyty, atrybuty (ustawienia aplikacji) i log interakcji.
 

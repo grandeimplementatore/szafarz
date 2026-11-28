@@ -57,8 +57,8 @@
 
     renderVals() {
       var self = this, st = this.state || {}, d = st.data, f = st.f || {}, confirm = st.confirm || null;
-      // pasek z datą na komputerze (LIT_MAKE jest na stronie /Ustawienia)
-      var lit = typeof LIT_MAKE === 'function' ? LIT_MAKE() : {};
+      // pasek z datą i dniem liturgicznym (układ na komputer)
+      var lit = typeof SZ_LITURGIA === 'function' ? SZ_LITURGIA() : {};
       if (!d && !this._loading && !st.err) this.load();
       var set = function (k) { return function (e) { var nf = Object.assign({}, self.state.f || {}); nf[k] = e.target.value; self.setState({ f: nf }); }; };
       var enter = function (fn) { return function (e) { if (e && e.key === 'Enter') fn(); }; };
@@ -75,7 +75,7 @@
           editing: isEd, idle: confirm !== key && !isEd, edit: open(key, values), cancelEdit: close
         }, extra);
       };
-      if (!d) return { lit: lit, loading: !st.err, ready: false, msg: null, err: st.err || null, accent: '#BD4F38' };
+      if (!d) return { lit: lit, loading: !st.err, ready: false, msg: null, err: st.err || null, accent: 'var(--kolor-marki)' };
 
       var szafarze = d.szafarze.map(function (s) {
         return row('sz:' + s.id, {
@@ -132,7 +132,7 @@
       var addOs = function () { self.call('POST', 'osiedla', { kod: f.kod, nazwa: f.onazwa }, { kod: '', onazwa: '' }); };
       var addT = function () { self.call('POST', 'terminy', { data: f.tdata, nazwa: f.tnazwa, przydzialy: sel }, { tdata: '', tnazwa: '', sel: {} }); };
       return {
-        lit: lit, accent: '#BD4F38', loading: false, ready: true, busy: !!st.busy,
+        lit: lit, accent: 'var(--kolor-marki)', loading: false, ready: true, busy: !!st.busy,
         msg: st.msg || null, err: st.err || null,
         szafarze: szafarze, szCount: String(szafarze.length),
         osiedla: osiedla, osCount: String(osiedla.length),
@@ -153,9 +153,14 @@
         loadMoreLogs: function () { self.loadLogs(true); },
         nazwUkryte: d.atrybuty && d.atrybuty.nazwiska_ukryte ? 'true' : 'false',
         ukryteStan: d.atrybuty && d.atrybuty.nazwiska_ukryte ? 'Teraz: nazwiska domyślnie ukryte.' : 'Teraz: nazwiska domyślnie widoczne.',
-        toggleUkryte: function (ev) { self.call('PUT', 'atrybuty/nazwiska_ukryte', { wartosc: !!(ev && ev.target && ev.target.checked) }); }
+        toggleUkryte: function (ev) { self.call('PUT', 'atrybuty/nazwiska_ukryte', { wartosc: !!(ev && ev.target && ev.target.checked) }); },
+        retencja: String((d.atrybuty && d.atrybuty.retencja_miesiecy) || 12),
+        retOpcje: [6, 12, 24, 36].map(function (n) { return { v: String(n), label: n + ' miesięcy' + (n === 12 ? ' (zalecane)' : '') }; }),
+        onRetencja: function (ev) { self.call('PUT', 'atrybuty/retencja_miesiecy', { wartosc: Number(ev.target.value) }); }
       };
     }
   }
   window.Ustawienia = Ustawienia;
 })();
+
+SZ.mount(window.Ustawienia);
