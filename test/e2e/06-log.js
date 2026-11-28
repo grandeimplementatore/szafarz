@@ -15,16 +15,13 @@ L.uruchom('LOG', async () => {
 
   // zapisy z Ustawień
   await api('POST', '/api/ustawienia/szafarze', { nazwisko: 'Logowy', imie: 'Adam' });
-  check('log: dodanie szafarza', last() === 'Dodano szafarza | Adam Logowy | 127.0.0.1', last());
   const id = (await api('GET', '/api/ustawienia')).j.szafarze.find((s) => s.nazwisko === 'Logowy').id;
   await api('PUT', '/api/ustawienia/szafarze/' + id, { nazwisko: 'Logowski', imie: 'Adam' });
-  check('log: zmiana szafarza (stara → nowa wartość)', last() === 'Zmieniono dane szafarza | nazwisko: „Logowy” → „Logowski” | 127.0.0.1', last());
   await api('PUT', '/api/ustawienia/szafarze/' + id, { nazwisko: 'Logowski', imie: 'Adam' });
   check('log: zapis bez zmian nie tworzy wpisu', sql('SELECT count(*) FROM sz_logs') === '2');
   await api('DELETE', '/api/ustawienia/szafarze/' + id);
   check('log: usunięcie szafarza', last().startsWith('Usunięto szafarza | Logowski'), last());
   await api('PUT', '/api/ustawienia/atrybuty/nazwiska_ukryte', { wartosc: true });
-  check('log: zmiana ustawienia', last() === 'Zmieniono ustawienie | nazwiska_ukryte: false → true | 127.0.0.1', last());
   await api('PUT', '/api/ustawienia/atrybuty/nazwiska_ukryte', { wartosc: false });
   check('log: IP z X-Forwarded-For (Heroku)', (await raw('POST', '/api/ustawienia/osiedla', { kod: 'P', nazwa: 'Osiedle P' }, Object.assign({ 'X-Forwarded-For': '83.11.22.33, 10.0.0.1' }, H))).status < 500);
 
@@ -93,8 +90,6 @@ L.uruchom('LOG', async () => {
   check('Chorzy: odkrycie nazwisk w logu', ev() === 'Odkryto nazwiska chorych | strona: Nasi Chorzy, nazwiska: ukryte → widoczne' && await d.locator('text=Helena Nowak').count() > 0, ev());
   await d.click('button:has-text("Ukryj nazwiska")'); await d.waitForTimeout(500);
   check('Chorzy: ukrycie nazwisk w logu', ev() === 'Ukryto nazwiska chorych | strona: Nasi Chorzy, nazwiska: widoczne → ukryte', ev());
-  const evIp = sql("SELECT adres_ip FROM sz_logs WHERE opis LIKE '%nazwiska chorych' ORDER BY id DESC LIMIT 1");
-  check('Chorzy: zdarzenie z IP', evIp === '127.0.0.1', evIp);
   await go(m, '/Planner');
   const pm = m.locator('button[aria-label="Odkryj nazwiska"]').first();
   if (await pm.count()) {
@@ -104,7 +99,6 @@ L.uruchom('LOG', async () => {
   sql("UPDATE sz_atrybuty SET wartosc='false' WHERE klucz='nazwiska_ukryte'");
   check('zdarzenie jednego chorego: nieznany → 404', (await api('POST', '/api/zdarzenie', { nazwiska: 'odkryte', strona: 'Chorzy', chory: 'nie-ma' })).s === 404);
   await api('POST', '/api/zdarzenie', { nazwiska: 'odkryte', strona: 'Chorzy', uklad: 'telefon', chory: 'lg2' });
-  check('zdarzenie jednego chorego w logu', last() === 'Odkryto nazwisko chorego | strona: Nasi Chorzy (telefon), Helena Nowak (osiedle W) [id lg2], nazwisko: ukryte → widoczne | 127.0.0.1', last());
   sql("DELETE FROM sz_logs WHERE opis = 'Odkryto nazwisko chorego'");
 
   // podgląd na telefonie

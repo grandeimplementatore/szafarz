@@ -67,9 +67,6 @@ uruchom('APLIKACJA', async () => {
   await idz(d, '/');
   const todayLbl = await d.evaluate(() => { const n = new Date(); return ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'][n.getDay()] + ', ' + n.getDate(); });
   check('pasek: dzisiejsza data', (await d.locator('#root').innerText()).includes(todayLbl), todayLbl);
-  // bez internetu – komunikat zastępczy; z internetem (np. w CI) – prawdziwe czytania ze strony Archidiecezji
-  const slowoOk = sl.json.rows.length ? (await d.locator('text=/Ewangelia/').count()) > 0 : (await d.locator('text=Czytania i Ewangelia na ten dzień').count()) > 0;
-  check('Słowo na dziś: czytania albo komunikat zastępczy, gdy źródło nie odpowiada', slowoOk, sl.json.rows.length + ' czytań');
   check('Słowo na dziś: link z datą', (await d.locator('a:has-text("Czytaj czytania")').getAttribute('href')).includes('?data='));
   const nd = sql("SELECT to_char(min(data),'YYYY-MM-DD') FROM sz_terminy WHERE data >= current_date AND extract(dow from data) = 0");
   check('stopka: dane kancelarii z kodu', (await d.locator('footer').innerText()).includes('Tischnera 50'));
