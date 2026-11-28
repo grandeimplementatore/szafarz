@@ -13,15 +13,16 @@
   var chorych = function (n) { return n + ' ' + (n === 1 ? 'chory' : 'chorych'); };
   var terminach = function (n) { return n + ' ' + (n === 1 ? 'terminie' : 'terminach'); };
   // komunikat po zapisie pokazujemy w zasięgu wzroku (na telefonie lista bywa długa)
+  var STRONA = 20;   // wszystkie listy w Ustawieniach: pierwsze 20 pozycji, potem „Doczytaj kolejne 20”
   var pokaz = function () { setTimeout(function () { var el = document.querySelector('#root [role=alert], #root [role=status]'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
 
   class Ustawienia extends DCLogic {
-    // log interakcji (sz_logs): najnowsze 100 wpisów, potem doczytywanie po 100
+    // log interakcji (sz_logs): najnowsze 20 wpisów, potem doczytywanie z serwera po 20
     loadLogs(more) {
       var self = this, st = this.state || {};
       var przed = more && st.logi && st.logi.length ? st.logi[st.logi.length - 1].id : '';
       this.setState({ logiLoading: true });
-      fetch('/api/ustawienia/logi?limit=100' + (przed ? '&przed=' + przed : ''), { headers: H })
+      fetch('/api/ustawienia/logi?limit=' + STRONA + (przed ? '&przed=' + przed : ''), { headers: H })
         .then(function (r) { if (r.status === 401) { location.reload(); throw new Error('auth'); } if (!r.ok) throw new Error(); return r.json(); })
         .then(function (j) { self.setState({ logi: (more ? (self.state.logi || []) : []).concat(j.logi), logiWiecej: j.wiecej, logiLoading: false, logiErr: null }); })
         .catch(function () { self.setState({ logiLoading: false, logiErr: 'Nie udało się wczytać logu.' }); });
@@ -75,6 +76,12 @@
           editing: isEd, idle: confirm !== key && !isEd, edit: open(key, values), cancelEdit: close
         }, extra);
       };
+      // stronicowanie list wczytanych w całości (szafarze, osiedla, terminy): pokazujemy po 20
+      var strona = function (lista, klucz) {
+        var ile = (st.ile || {})[klucz] || STRONA;
+        return { lista: lista.slice(0, ile), wiecej: lista.length > ile, pokazano: 'Pokazano ' + Math.min(ile, lista.length) + ' z ' + lista.length + '.',
+          doczytaj: function () { var n = Object.assign({}, self.state.ile || {}); n[klucz] = ile + STRONA; self.setState({ ile: n }); } };
+      };
       if (!d) return { lit: lit, loading: !st.err, ready: false, msg: null, err: st.err || null, accent: 'var(--kolor-marki)' };
 
       var szafarze = d.szafarze.map(function (s) {
@@ -121,6 +128,7 @@
           save: function () { var x = self.state.e || {}; self.call('PUT', 'terminy/' + t.data, { data: x.data, nazwa: x.nazwa, przydzialy: x.sel || {} }, null, true); }
         }, { data: t.data, nazwa: t.nazwa, sel: Object.assign({}, t.przydzialy) });
       });
+      var pSz = strona(szafarze, 'sz'), pOs = strona(osiedla, 'os'), pT = strona(terminy, 't');
       var sel = f.sel || {};
       var selects = d.osiedla.map(function (o) {
         return {
@@ -134,11 +142,11 @@
       return {
         lit: lit, accent: 'var(--kolor-marki)', loading: false, ready: true, busy: !!st.busy,
         msg: st.msg || null, err: st.err || null,
-        szafarze: szafarze, szCount: String(szafarze.length),
-        osiedla: osiedla, osCount: String(osiedla.length),
-        terminy: terminy, tCount: String(d.terminy.length), noTerms: terminy.length === 0,
+        szafarze: pSz.lista, szCount: String(szafarze.length), szWiecej: pSz.wiecej, szPokazano: pSz.pokazano, szDoczytaj: pSz.doczytaj,
+        osiedla: pOs.lista, osCount: String(osiedla.length), osWiecej: pOs.wiecej, osPokazano: pOs.pokazano, osDoczytaj: pOs.doczytaj,
+        terminy: pT.lista, tCount: String(d.terminy.length), noTerms: terminy.length === 0, tWiecej: pT.wiecej, tPokazano: pT.pokazano, tDoczytaj: pT.doczytaj,
         hasPast: past > 0, pastToggle: all ? 'Ukryj minione' : 'Pokaż minione (' + past + ')',
-        togglePast: function () { self.setState({ allTerms: !all }); },
+        togglePast: function () { self.setState({ allTerms: !all, ile: Object.assign({}, st.ile || {}, { t: STRONA }) }); },
         fNazw: f.nazw || '', fImie: f.imie || '', onNazw: set('nazw'), onImie: set('imie'), addSz: addSz, keySz: enter(addSz),
         fKod: f.kod || '', fONazwa: f.onazwa || '', onKod: set('kod'), onONazwa: set('onazwa'), addOs: addOs, keyOs: enter(addOs),
         fTData: f.tdata || '', fTNazwa: f.tnazwa || '', onTData: set('tdata'), onTNazwa: set('tnazwa'), addT: addT, keyT: enter(addT),
@@ -148,9 +156,10 @@
           return { czas: z(t.getDate()) + '.' + z(t.getMonth() + 1) + '.' + t.getFullYear() + ' ' + z(t.getHours()) + ':' + z(t.getMinutes()) + ':' + z(t.getSeconds()),
             opis: l.opis, zmiana: l.zmiana || '—', ip: l.adres_ip || '—' };
         }),
-        logiInfo: st.logi ? (st.logi.length ? 'Wyświetlono ' + st.logi.length + ' najnowszych wpisów.' : 'Log jest pusty.') : 'Wczytywanie logu…',
+        logiInfo: st.logi ? (st.logi.length ? 'Najnowsze na górze.' : 'Log jest pusty.') : 'Wczytywanie logu…',
         logiWiecej: !!st.logiWiecej && !st.logiLoading, logiLoading: !!st.logiLoading, logiErr: st.logiErr || null,
-        loadMoreLogs: function () { self.loadLogs(true); },
+        logiPokazano: st.logi ? 'Pokazano ' + st.logi.length + ' najnowszych wpisów.' : '',
+        logiDoczytaj: function () { self.loadLogs(true); },
         nazwUkryte: d.atrybuty && d.atrybuty.nazwiska_ukryte ? 'true' : 'false',
         ukryteStan: d.atrybuty && d.atrybuty.nazwiska_ukryte ? 'Teraz: nazwiska domyślnie ukryte.' : 'Teraz: nazwiska domyślnie widoczne.',
         toggleUkryte: function (ev) { self.call('PUT', 'atrybuty/nazwiska_ukryte', { wartosc: !!(ev && ev.target && ev.target.checked) }); },

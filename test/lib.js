@@ -8,7 +8,10 @@ const HASLO_UST = process.env.SETTING_ENTRY;
 const H = { 'X-Requested-With': 'szafarz' };
 
 const wyniki = [];
-const check = (nazwa, ok, szczegol) => { wyniki.push({ nazwa, ok: !!ok, szczegol: ok ? '' : String(szczegol === undefined ? '' : szczegol) }); };
+const check = (nazwa, ok, szczegol) => {
+  wyniki.push({ nazwa, ok: !!ok, szczegol: ok ? '' : String(szczegol === undefined ? '' : szczegol) });
+  if (process.env.NA_ZYWO) console.log((ok ? '  ✓ ' : '  ✗ ') + nazwa + (ok ? '' : ' — ' + szczegol));   // podgląd na bieżąco
+};
 const sql = (q) => execFileSync('psql', [DB, '-Atc', q], { encoding: 'utf8' }).trim();
 
 // ciasteczka zalogowania (hasło wspólnoty i opcjonalnie ustawień), pobierane raz
@@ -56,6 +59,7 @@ async function karta(browser, vp, opcje, bledy) {
     await ctx.addCookies(cs);
   }
   const p = await ctx.newPage();
+  p.setDefaultTimeout(8000);          // brak elementu = szybki błąd, a nie 30 s czekania
   if (bledy) {
     p.on('pageerror', (e) => bledy.push(p.url() + ' :: ' + e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|ERR_INTERNET_DISCONNECTED|status of 40[0149]|status of 503|Conflict/.test(m.text())) bledy.push(p.url() + ' :: ' + m.text()); });

@@ -66,16 +66,18 @@ L.uruchom('LOG', async () => {
   await go(d, '/Ustawienia'); await d.waitForSelector('#h-log');
   const rows = () => d.locator('section[aria-labelledby="h-log"] .log-wiersz').count();
   check('Ustawienia: sekcja „Log zmian”', (await d.locator('#h-log').innerText()).includes('Log zmian'));
-  check('Ustawienia: 100 najnowszych wpisów w tabeli', await rows() === 100, await rows());
+  check('Ustawienia: 20 najnowszych wpisów w tabeli', await rows() === 20, await rows());
   check('Ustawienia: najnowszy wpis na górze, kolumny czas/czynność/zmiana/IP', /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}\s+Wpis testowy 230\s+wartość 230\s+10\.0\.0\.5$/.test(await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText()), await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText());
   check('Ustawienia: tylko do odczytu (brak pól i przycisków w wierszach)', await d.locator('section[aria-labelledby="h-log"] [role=table] input, section[aria-labelledby="h-log"] [role=table] button').count() === 0);
-  await d.click('button:has-text("Doczytaj kolejne 100")'); await d.waitForTimeout(600);
-  check('Ustawienia: „Doczytaj kolejne 100” → 200 wpisów', await rows() === 200, await rows());
-  await d.click('button:has-text("Doczytaj kolejne 100")'); await d.waitForTimeout(600);
-  check('Ustawienia: koniec logu – wszystkie wpisy, przycisk znika', await rows() === total && await d.locator('button:has-text("Doczytaj kolejne 100")').count() === 0, await rows());
+  const wiecejD = d.locator('section[aria-labelledby="h-log"] button:has-text("Doczytaj kolejne 20")');
+  check('Ustawienia: informacja „Pokazano 20 najnowszych wpisów”', (await d.locator('section[aria-labelledby="h-log"]').innerText()).includes('Pokazano 20 najnowszych wpisów'));
+  await wiecejD.click(); await d.waitForTimeout(600);
+  check('Ustawienia: „Doczytaj kolejne 20” → 40 wpisów', await rows() === 40, await rows());
+  for (let i = 0; i < 20 && await wiecejD.count(); i++) { await wiecejD.click(); await d.waitForTimeout(400); }
+  check('Ustawienia: koniec logu – wszystkie wpisy, przycisk znika', await rows() === total && await wiecejD.count() === 0, await rows() + ' / ' + total);
   const n0 = Number(sql('SELECT count(*) FROM sz_logs'));
   await d.click('#ust-ukryte'); await d.waitForTimeout(800);
-  check('Ustawienia: po zmianie log odświeża się od góry', (await rows()) === 100 && (await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText()).includes('nazwiska_ukryte: false → true'), await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText());
+  check('Ustawienia: po zmianie log odświeża się od góry', (await rows()) === 20 && (await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText()).includes('nazwiska_ukryte: false → true'), await d.locator('section[aria-labelledby="h-log"] .log-wiersz').first().innerText());
   await d.click('#ust-ukryte'); await d.waitForTimeout(800);
   check('Ustawienia: wejście do ustawień nie zapisuje logu', Number(sql('SELECT count(*) FROM sz_logs')) === n0 + 2);
 
@@ -104,10 +106,10 @@ L.uruchom('LOG', async () => {
   // podgląd na telefonie
   await go(m, '/Ustawienia'); await m.waitForSelector('#h-log');
   const items = () => m.locator('section[aria-labelledby="h-log"] li').count();
-  check('Telefon: lista 100 wpisów', await items() === 100, await items());
+  check('Telefon: lista 20 wpisów', await items() === 20, await items());
   check('Telefon: najnowsze zdarzenie na górze', (await m.locator('section[aria-labelledby="h-log"] li').first().innerText()).includes('Odkryto nazwiska chorych'), await m.locator('section[aria-labelledby="h-log"] li').first().innerText());
-  await m.click('button:has-text("Doczytaj kolejne 100")'); await m.waitForTimeout(600);
-  check('Telefon: doczytanie → 200', await items() === 200, await items());
+  await m.click('section[aria-labelledby="h-log"] button:has-text("Doczytaj kolejne 20")'); await m.waitForTimeout(600);
+  check('Telefon: doczytanie → 40', await items() === 40, await items());
   check('Telefon: brak poziomego przewijania', await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     check('brak błędów JS w przeglądarce', errs.length === 0, errs.join(' | '));
   await b.close();

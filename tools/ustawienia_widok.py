@@ -41,6 +41,14 @@ def loglist(phone):
 </div>'''
 
 
+# „Doczytaj kolejne 20” pod listą: p = przedrostek wartości (szWiecej, szDoczytaj, szPokazano)
+MORE = 'min-height: 44px; padding: 0 16px; border: 1px solid #BDBDBD; background: #FFFFFF; color: #333333; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer'
+def wiecej(p):
+    return ('<sc-if value="{{' + p + 'Wiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">'
+            '<button type="button" onClick="{{' + p + 'Doczytaj}}" style="' + MORE + '">Doczytaj kolejne 20</button>'
+            '<span style="font-size: 13px; color: #555555">{{' + p + 'Pokazano}}</span></div></sc-if>')
+
+
 def content(phone):
     h2 = "margin: 0; font-family: 'Fondamento', Georgia, serif; font-weight: 400; font-size: %s; color: {{accent}}" % ('22px' if phone else '26px')
     card = 'background: #FFFFFF; border: 1px solid #DDDDDD; padding: %s; display: flex; flex-direction: column; gap: %s; min-width: 0' % (('14px', '12px') if phone else ('20px', '14px'))
@@ -78,6 +86,7 @@ def content(phone):
 <label style="display: flex; flex-direction: column; gap: 4px; {L}">Imię<input id="{{{{s.eid}}}}-i" value="{{{{s.eImie}}}}" onChange="{{{{s.onEImie}}}}" autoComplete="off" style="{INP}"></label></div>
 {edit_buttons('s')}</div></sc-if></li></sc-for>
 </ul>
+{wiecej('sz')}
 <div role="group" aria-label="Dodaj szafarza" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #F7F7F7">
 <span style="font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #3F3F3F">Dodaj szafarza</span>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -99,6 +108,7 @@ def content(phone):
 <span style="font-size: 12px; color: #555555">Zmiana kodu przenosi chorych, wizyty i przydziały na nowy kod.</span>
 {edit_buttons('o')}</div></sc-if></li></sc-for>
 </ul>
+{wiecej('os')}
 <div role="group" aria-label="Dodaj osiedle" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #F7F7F7">
 <span style="font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #3F3F3F">Dodaj osiedle</span>
 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px">
@@ -141,6 +151,7 @@ def content(phone):
 <span style="font-size: 12px; color: #555555">Zmiana szafarza zapisuje się w historii zmian harmonogramu.</span>
 {edit_buttons('t')}</div></sc-if></li></sc-for>
 </ul>
+{wiecej('t')}
 </section>
 
 <section aria-labelledby="h-log" style="{card}">
@@ -149,7 +160,7 @@ def content(phone):
 <sc-if value="{{{{logiErr}}}}" hint-placeholder-val="{{{{ false }}}}"><div role="alert" style="padding: 10px 12px; background: #FFF6F3; border: 1px solid #F1D6CE; font-size: 14px; font-weight: 700; color: #8C3524">{{{{logiErr}}}}</div></sc-if>
 {{LOGLIST}}
 <sc-if value="{{{{logiLoading}}}}" hint-placeholder-val="{{{{ false }}}}"><p style="margin: 0; font-size: 14px; color: #555555">Wczytywanie…</p></sc-if>
-<sc-if value="{{{{logiWiecej}}}}" hint-placeholder-val="{{{{ true }}}}"><button type="button" onClick="{{{{loadMoreLogs}}}}" style="{BTN}">Doczytaj kolejne 100</button></sc-if>
+{wiecej('logi')}
 </section>
 </sc-if>
 </div>''').replace('{LOGLIST}', loglist(phone))

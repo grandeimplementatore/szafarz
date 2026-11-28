@@ -6,6 +6,8 @@ const R = L.wyniki;
 const H = Object.assign({ 'Content-Type': 'application/json' }, L.H);
 // api(metoda, ścieżka, treść, nagłówki): bez nagłówka X-Requested-With, gdy podano nagłówki bez niego; { s: status, j: json }
 const api = async (m, p, b, h) => { const bez = !!h && !('X-Requested-With' in h); const r = await L.api(m, p, b, h, { bezNaglowka: bez }); return { s: r.status, j: r.json }; };
+// listy w Ustawieniach pokazują po 20 pozycji – doczytanie całej listy terminów
+const wszystkieTerminy = async (p) => { const btn = p.locator('section[aria-labelledby="h-t"] button:has-text("Doczytaj kolejne 20")'); while (await btn.count()) { await btn.click(); await p.waitForTimeout(150); } };
 L.uruchom('USTAWIENIA', async () => {
   // API
   check('API ustawień bez nagłówka → 403', (await api('GET', '/api/ustawienia', null, {})).s === 403);
@@ -47,7 +49,13 @@ L.uruchom('USTAWIENIA', async () => {
   for (const [o, n] of [['W', 'Nowakowski'], ['T2', 'Mosio'], ['U', 'Klimek'], ['NO', 'Pawera'], ['P', 'Pełka']]) await d.selectOption('#ust-t-os-' + o, n);
   await d.click('button:has-text("Dodaj termin")'); await d.waitForTimeout(600);
   check('Dodanie terminu z przydziałami', sql("SELECT count(*) FROM sz_przydzialy WHERE data='2027-05-16'") === '5' && sql("SELECT nazwa FROM sz_terminy WHERE data='2027-05-16'") === 'Zesłanie Ducha Świętego');
+  const tLi = () => d.locator('section[aria-labelledby="h-t"] li').count();
+  check('Terminy: pierwsze 20 pozycji i „Doczytaj kolejne 20”', await tLi() === 20 && (await d.locator('section[aria-labelledby="h-t"]').innerText()).includes('Pokazano 20 z 27.'), await tLi());
+  check('Terminy: nowy termin (16 maja 2027) jest dalej na liście', (await d.locator('li:has-text("16 maja 2027")').count()) === 0);
+  await d.locator('section[aria-labelledby="h-t"] button:has-text("Doczytaj kolejne 20")').click(); await d.waitForTimeout(150);
+  check('Terminy: doczytanie pokazuje resztę i chowa przycisk', await tLi() === 27 && await d.locator('section[aria-labelledby="h-t"] button:has-text("Doczytaj kolejne 20")').count() === 0, await tLi());
   check('Termin na liście', (await d.locator('li:has-text("16 maja 2027")').count()) === 1);
+  check('Szafarze i osiedla (mniej niż 20): bez przycisku doczytania', await d.locator('section[aria-labelledby="h-sz"] button:has-text("Doczytaj"), section[aria-labelledby="h-os"] button:has-text("Doczytaj")').count() === 0);
   await d.fill('#ust-t-data', '2027-05-16'); await d.fill('#ust-t-nazwa', 'X');
   for (const o of ['W', 'T2', 'U', 'NO', 'P']) await d.selectOption('#ust-t-os-' + o, 'Mosio');
   await d.click('button:has-text("Dodaj termin")'); await d.waitForTimeout(500);
@@ -80,14 +88,16 @@ L.uruchom('USTAWIENIA', async () => {
   await d.locator('li:has-text("Jan Nowakowski") button:has-text("Usuń")').click();
   check('Szafarz z przydziałem: brak przycisku usunięcia', await d.locator('[role=alertdialog] button:has-text("Tak, usuń")').count() === 0 && (await d.locator('[role=alertdialog]').innerText()).includes('zmień przydziały'));
   await d.click('[role=alertdialog] button:has-text("Anuluj")');
+  await wszystkieTerminy(d);
   await d.locator('li:has-text("16 maja 2027") button:has-text("Usuń")').click(); await d.click('[role=alertdialog] button:has-text("Tak, usuń")'); await d.waitForTimeout(600);
   check('Usunięcie terminu', sql("SELECT count(*) FROM sz_terminy WHERE data='2027-05-16'") === '0' && sql("SELECT count(*) FROM sz_przydzialy WHERE data='2027-05-16'") === '0');
   await d.locator('li:has-text("Jan Nowakowski") button:has-text("Usuń")').click(); await d.click('[role=alertdialog] button:has-text("Tak, usuń")'); await d.waitForTimeout(600);
   check('Usunięcie szafarza bez przydziałów (całkowite)', sql("SELECT count(*) FROM sz_szafarze WHERE nazwisko='Nowakowski'") === '0');
   // minione terminy
-  const before = await d.locator('#h-t ~ * li, section[aria-labelledby="h-t"] li').count();
+  await L.idz(d, '/Ustawienia', 600);
+  const before = await d.locator('section[aria-labelledby="h-t"] li').first().innerText();
   if (await d.locator('button:has-text("Pokaż minione")').count()) { await d.click('button:has-text("Pokaż minione")'); await d.waitForTimeout(100); }
-  check('Pokaż minione terminy', (await d.locator('section[aria-labelledby="h-t"] li').count()) > before);
+  check('Pokaż minione terminy (na początku listy, nadal po 20)', (await d.locator('section[aria-labelledby="h-t"] li').first().innerText()) !== before && (await d.locator('section[aria-labelledby="h-t"] li').count()) === 20);
   // usunięcie terminu z zaplanowanymi wizytami (kaskada)
   sql("INSERT INTO sz_chorzy (id, imie, nazwisko, ulica, nr_domu, osiedle) VALUES ('tst1','A','B','C','1','W')");
   sql("INSERT INTO sz_wizyty (data, chory_id, osiedle) VALUES ('2026-12-06','tst1','W')");

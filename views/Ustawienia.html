@@ -96,6 +96,7 @@
 <label class="etykieta">Imię<input class="pole" id="{{s.eid}}-i" value="{{s.eImie}}" onChange="{{s.onEImie}}" autoComplete="off"></label></div>
 <div class="wiersz-8"><button type="button" onClick="{{s.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{s.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{szWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{szDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{szPokazano}}</span></div></sc-if>
 <div role="group" aria-label="Dodaj szafarza" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--tlo-jasne)">
 <span class="naglowek-sekcji">Dodaj szafarza</span>
 <div class="siatka-2">
@@ -118,6 +119,7 @@
 <span class="tekst-pomocniczy">Zmiana kodu przenosi chorych, wizyty i przydziały na nowy kod.</span>
 <div class="wiersz-8"><button type="button" onClick="{{o.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{o.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{osWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{osDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{osPokazano}}</span></div></sc-if>
 <div role="group" aria-label="Dodaj osiedle" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--tlo-jasne)">
 <span class="naglowek-sekcji">Dodaj osiedle</span>
 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px">
@@ -161,6 +163,7 @@
 <span class="tekst-pomocniczy">Zmiana szafarza zapisuje się w historii zmian harmonogramu.</span>
 <div class="wiersz-8"><button type="button" onClick="{{t.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{t.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{tWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{tDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{tPokazano}}</span></div></sc-if>
 </section>
 
 <section aria-labelledby="h-log" style="background: var(--tlo-karty); border: 1px solid var(--linia); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
@@ -172,7 +175,7 @@
 <div role="rowgroup"><sc-for list="{{logi}}" as="l" hint-placeholder-count="5"><div role="row" class="log-wiersz" style="display: grid; grid-template-columns: 160px 220px minmax(0, 1fr) 120px; border-bottom: 1px solid var(--linia-jasna)"><span role="cell" style="padding: 8px 10px; font-size: var(--fs-s); overflow-wrap: anywhere; white-space: nowrap; color: var(--tekst-3)">{{l.czas}}</span><span role="cell" style="padding: 8px 10px; font-size: var(--fs-s); overflow-wrap: anywhere; font-weight: 700">{{l.opis}}</span><span role="cell" style="padding: 8px 10px; font-size: var(--fs-s); overflow-wrap: anywhere">{{l.zmiana}}</span><span role="cell" style="padding: 8px 10px; font-size: var(--fs-s); overflow-wrap: anywhere; color: var(--tekst-3)">{{l.ip}}</span></div></sc-for></div>
 </div>
 <sc-if value="{{logiLoading}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: var(--fs-s); color: var(--tekst-pomocniczy)">Wczytywanie…</p></sc-if>
-<sc-if value="{{logiWiecej}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{loadMoreLogs}}" style="min-height: 44px; padding: 0 18px; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 100</button></sc-if>
+<sc-if value="{{logiWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{logiDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{logiPokazano}}</span></div></sc-if>
 </section>
 </sc-if>
 </div>
@@ -235,6 +238,7 @@
 <label class="etykieta">Imię<input class="pole" id="{{s.eid}}-i" value="{{s.eImie}}" onChange="{{s.onEImie}}" autoComplete="off"></label></div>
 <div class="wiersz-8"><button type="button" onClick="{{s.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{s.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{szWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{szDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{szPokazano}}</span></div></sc-if>
 <div role="group" aria-label="Dodaj szafarza" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--tlo-jasne)">
 <span class="naglowek-sekcji">Dodaj szafarza</span>
 <div class="siatka-2">
@@ -257,6 +261,7 @@
 <span class="tekst-pomocniczy">Zmiana kodu przenosi chorych, wizyty i przydziały na nowy kod.</span>
 <div class="wiersz-8"><button type="button" onClick="{{o.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{o.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{osWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{osDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{osPokazano}}</span></div></sc-if>
 <div role="group" aria-label="Dodaj osiedle" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--tlo-jasne)">
 <span class="naglowek-sekcji">Dodaj osiedle</span>
 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px">
@@ -300,6 +305,7 @@
 <span class="tekst-pomocniczy">Zmiana szafarza zapisuje się w historii zmian harmonogramu.</span>
 <div class="wiersz-8"><button type="button" onClick="{{t.save}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-xs); cursor: pointer; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-weight: 900">Zapisz</button><button type="button" onClick="{{t.cancelEdit}}" style="min-height: 36px; min-width: 72px; padding: 0 12px; font-family: inherit; font-size: var(--fs-s); cursor: pointer; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-weight: 700">Anuluj</button></div></div></sc-if></li></sc-for>
 </ul>
+<sc-if value="{{tWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{tDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{tPokazano}}</span></div></sc-if>
 </section>
 
 <section aria-labelledby="h-log" style="background: var(--tlo-karty); border: 1px solid var(--linia); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
@@ -310,7 +316,7 @@
 <sc-for list="{{logi}}" as="l" hint-placeholder-count="4"><li style="padding: 10px 0; border-bottom: 1px solid var(--linia-jasna); display: flex; flex-direction: column; gap: 2px"><span class="tekst-pomocniczy">{{l.czas}} · IP {{l.ip}}</span><span style="font-size: 15px; font-weight: 900; color: var(--tekst)">{{l.opis}}</span><span style="font-size: var(--fs-s); color: var(--tekst-2); overflow-wrap: anywhere">{{l.zmiana}}</span></li></sc-for>
 </ol>
 <sc-if value="{{logiLoading}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: var(--fs-s); color: var(--tekst-pomocniczy)">Wczytywanie…</p></sc-if>
-<sc-if value="{{logiWiecej}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{loadMoreLogs}}" style="min-height: 44px; padding: 0 18px; border: 0; background: {{accent}}; color: var(--tekst-na-ciemnym); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 100</button></sc-if>
+<sc-if value="{{logiWiecej}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><button type="button" onClick="{{logiDoczytaj}}" style="min-height: 44px; padding: 0 16px; border: 1px solid var(--obramowanie-pola); background: var(--tlo-karty); color: var(--tekst-2); font-family: inherit; font-size: var(--fs-s); font-weight: 900; cursor: pointer">Doczytaj kolejne 20</button><span class="tekst-pomocniczy">{{logiPokazano}}</span></div></sc-if>
 </section>
 </sc-if>
 </div>
