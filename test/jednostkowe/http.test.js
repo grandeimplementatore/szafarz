@@ -20,6 +20,8 @@ test('za routerem Heroku: ostatni wpis X-Forwarded-For (tego nie da się podrobi
 test('bez routera: nagłówek X-Forwarded-For ignorowany', () => {
   const { clientIp } = zaladuj('false');
   assert.equal(clientIp(req({ 'x-forwarded-for': '6.6.6.6' })), '10.0.0.9');
+  assert.equal(clientIp(req({}, '::ffff:127.0.0.1')), '127.0.0.1', 'IPv4 w zapisie IPv6 → zwykły');
+  assert.equal(clientIp(req({}, '2001:db8::1')), '2001:db8::1');
 });
 
 test('sameOrigin: brak nagłówka, ten sam host, obcy, null, śmieci', () => {
