@@ -1,0 +1,61 @@
+# Zależności i narzędzia backendu. Plik leży w katalogu głównym, bo tam szuka go buildpack Pythona na Heroku.
+[project]
+name = "szafarz"
+version = "4.0.0"
+description = "Aplikacja Wspólnoty Szafarzy Nadzwyczajnych Komunii Świętej – parafia bł. Karoliny Kózkówny w Tychach"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "alembic>=1.16,<2",
+  "argon2-cffi>=25.1,<26",
+  "fastapi>=0.120,<1",
+  "httpx2>=2.13,<3",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.13,<3",
+  "sqlalchemy>=2.0.44,<2.1",
+  "uvicorn>=0.38,<1",
+]
+
+[dependency-groups]
+dev = [
+  "bandit>=1.8,<2",
+  "mypy>=1.18",
+  "pip-audit>=2.9,<3",
+  "pytest>=8.4",
+  "pytest-cov>=7,<8",
+  "ruff>=0.14,<1",
+]
+
+# Aplikacja nie jest biblioteką – instalujemy tylko zależności.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RET", "PT", "ASYNC", "T20"]
+ignore = ["RET505"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["S101", "S105", "S106", "S608"]
+"tools/*" = ["T20"]
+
+[tool.mypy]
+strict = true
+mypy_path = "backend"
+packages = ["app"]
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+addopts = "-q --strict-markers"
+
+[tool.coverage.run]
+source = ["backend/app"]
+branch = true
