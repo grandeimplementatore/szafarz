@@ -14,7 +14,7 @@ Wersja 4.0 wymaga dwóch buildpacków. Bez nich faza `release` się nie powiedzi
    heroku buildpacks:add heroku/python -a szafarz
    ```
 4. Scalenie gałęzi `przebudowa-4.0` z `main` – Heroku wdroży ją automatycznie.
-5. Sprawdzenie: `https://<adres>/readyz` zwraca `ok`, logowanie działa, w Ustawieniach zgadza się liczba szafarzy i terminów.
+5. Sprawdzenie (status „success” na GitHubie oznacza tylko udane budowanie, nie uruchomienie): `https://<adres>/readyz` zwraca `ok`, logowanie działa, w Ustawieniach zgadza się liczba szafarzy i terminów.
 
 Każdy użytkownik zaloguje się ponownie jeden raz.
 
