@@ -32,23 +32,26 @@ def _cleanup(app: FastAPI) -> None:
         audit.cleanup(db)
 
 
-async def _daily_cleanup(app: FastAPI) -> None:
+async def _daily_cleanup(app: FastAPI, stop: asyncio.Event) -> None:
     """Raz na dobę usuwa dane po okresie przechowywania. Błąd bazy nie zatrzymuje aplikacji."""
-    while True:
+    while not stop.is_set():
         try:
             await run_in_threadpool(_cleanup, app)
         except SQLAlchemyError as exc:
             logger.error("cleanup_failed", extra={"error_type": type(exc).__name__})
-        await asyncio.sleep(CLEANUP_INTERVAL_S)
+        with suppress(TimeoutError):
+            await asyncio.wait_for(stop.wait(), CLEANUP_INTERVAL_S)
 
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
-    task = asyncio.create_task(_daily_cleanup(app))
+    stop = asyncio.Event()
+    task = asyncio.create_task(_daily_cleanup(app, stop))
     yield
-    task.cancel()
-    with suppress(asyncio.CancelledError):
-        await task
+    # Bez task.cancel(): wątek z transakcją działałby dalej po zamknięciu puli połączeń.
+    # Czekanie jest ograniczone limitami czasu zapytań i blokad (db/session.py).
+    stop.set()
+    await task
     app.state.engine.dispose()
 
 

@@ -1,9 +1,11 @@
 """Nagłówki, błędy, HTTPS, pliki frontendu, konfiguracja, migracje i kontrakt API."""
 
 import json
+import time
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 import pytest
@@ -15,6 +17,7 @@ from app import __version__
 from app.core.config import ConfigurationError, Settings, load_settings
 from app.core.logging import JsonFormatter
 from app.main import create_app
+from app.services import audit
 from app.services import schedule as schedule_service
 
 REPO = BACKEND.parent
@@ -105,6 +108,21 @@ def test_readiness_fails_without_database() -> None:
     client = TestClient(create_app(config))
     assert client.get("/healthz").status_code == 200
     assert client.get("/readyz").status_code == 503
+
+
+def test_shutdown_waits_for_running_cleanup(config: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regresja: sprzątanie w tle działało jeszcze po zamknięciu aplikacji i blokowało tabele."""
+    started, finished = Event(), Event()
+
+    def slow_cleanup(_: object) -> None:
+        started.set()
+        time.sleep(0.3)
+        finished.set()
+
+    monkeypatch.setattr(audit, "cleanup", slow_cleanup)
+    with TestClient(create_app(config)):
+        assert started.wait(5)
+    assert finished.is_set()
 
 
 def test_configuration_rules() -> None:
