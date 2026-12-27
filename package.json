@@ -1,21 +1,12 @@
 {
-  "name": "szafarz-3",
-  "version": "3.1.0",
+  "name": "szafarz",
+  "version": "4.0.0",
   "private": true,
-  "description": "Aplikacja Wspólnoty Szafarzy Nadzwyczajnych Komunii Świętej – Parafia bł. Karoliny Kózkówny w Tychach",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "db": "node db/deploy.js",
-    "test": "npm run test:jednostkowe && npm run test:e2e",
-    "test:jednostkowe": "node --test test/jednostkowe/*.test.js",
-    "test:e2e": "node test/uruchom.js",
-    "widok:ustawienia": "python3 tools/ustawienia_widok.py"
-  },
+  "description": "Budowanie frontendu na Heroku (buildpack Node.js). Kod i zależności frontendu są w katalogu frontend/.",
   "engines": {
     "node": "22.x"
   },
-  "dependencies": {
-    "pg": "8.13.1"
+  "scripts": {
+    "build": "cd frontend && npm ci --include=dev && npm run build && rm -rf node_modules"
   }
 }

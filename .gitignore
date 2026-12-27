@@ -1,5 +1,19 @@
+# Zależności i wyniki budowania
 node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+# Konfiguracja lokalna z hasłami
 .env
+.env.*
+!.env.example
+# Inne
 *.log
 .DS_Store
-__pycache__/

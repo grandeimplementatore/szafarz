@@ -1,0 +1,109 @@
+# Kontrola jakości i bezpieczeństwa przy każdym pushu. Czerwony wynik ma blokować wdrożenie:
+# Heroku → Deploy → „Wait for CI to pass before deploy” (docs/DEPLOYMENT.md).
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (format, lint, typy, SAST, SCA, testy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - name: SAST (bandit)
+        run: uv run bandit -q -r backend/app backend/migrations
+      - name: SCA (pip-audit)
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt -o /tmp/requirements.txt -q
+          uv run pip-audit --disable-pip --require-hashes -r /tmp/requirements.txt
+      - run: uv run pytest --cov --cov-report=term --cov-fail-under=90
+
+  frontend:
+    name: Frontend (format, lint, typy, SCA, testy, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright, dostępność)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: szafarz
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/szafarz
+      COMMUNITY_ENTRY: e2e-wspolnota
+      SETTING_ENTRY: e2e-ustawienia
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: pipx install uv
+      - run: uv sync --locked --no-dev
+      - name: Budowanie frontendu tak jak na Heroku
+        run: npm ci && npm run build
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Migracje i dane przykładowe
+        run: uv run alembic upgrade head && uv run python -m app.cli seed-demo
+        working-directory: backend
+      - name: Uruchomienie aplikacji i testy
+        run: |
+          cd backend
+          uv run uvicorn app.main:create_app --factory --port 8000 --no-access-log > /tmp/app.log 2>&1 &
+          cd ../frontend
+          timeout 30 bash -c 'until curl -fs http://127.0.0.1:8000/readyz; do sleep 1; done'
+          npx playwright test
+      - if: failure()
+        run: |
+          grep -E '"level": "(ERROR|WARNING)"' /tmp/app.log | tail -20
+
+  secrets:
+    name: Sekrety w repozytorium (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --no-banner
