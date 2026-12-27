@@ -220,7 +220,7 @@ Znane ograniczenia i przyjęte ryzyka opisuje plik SECURITY.md.
 
 | Rodzaj | Zakres |
 |---|---|
-| Backend (84) | API, autoryzacja każdego endpointu, walidacja, konflikty, migracja danych z wersji 3.1 |
+| Backend (85) | API, autoryzacja każdego endpointu, walidacja, konflikty, migracja danych z wersji 3.1 |
 | Frontend (33) | kalendarz liturgiczny, daty, odmiana, klient API, zapis danych |
 | End-to-end (11 scenariuszy na komputerze i telefonie) | główne ścieżki, dostępność, tryb ciemny, brak danych na urządzeniu |
 
