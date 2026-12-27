@@ -4,7 +4,7 @@ Aplikacja: Szafarz – Wspólnota Szafarzy Nadzwyczajnych Komunii Świętej
 
 Parafia Błogosławionej Karoliny Kózkówny w Tychach
 
-Wersja 4.0.0, stan na 27.12.2026. Wersja przygotowana i przetestowana, przed wdrożeniem na produkcję.
+Wersja 4.0.0, stan na 27.12.2026.
 
 ## 1. Cel i użytkownicy
 

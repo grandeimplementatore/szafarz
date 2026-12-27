@@ -150,10 +150,7 @@ def build_business_changes() -> None:
     doc = new_document(BUSINESS_CHANGES)
     doc.add_paragraph(BUSINESS_CHANGES, style="Title")
     doc.add_paragraph("Release Notes aplikacji Wspólnoty Szafarzy, od najnowszej wersji.")
-    doc.add_paragraph(
-        "Wersja 4.0.0 jest przygotowana i czeka na wdrożenie. "
-        "Numery 1.1.0 i 3.0.0 nadano wstecznie, żeby uporządkować historię."
-    )
+    doc.add_paragraph("Numery 1.1.0 i 3.0.0 nadano wstecznie, żeby uporządkować historię.")
     for release in json.loads(source.read_text(encoding="utf-8")):
         day = ".".join(reversed(release["date"].split("-")))
         doc.add_paragraph(f"{day} – wersja {release['version']}", style="Heading 1")
