@@ -1,0 +1,99 @@
+/* Czcionki z własnego serwera (SIL Open Font License, licencje w /fonts) i podstawowe elementy HTML. */
+@font-face {
+  font-family: 'Lato';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Lato-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'Lato';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Lato-Italic.woff') format('woff');
+}
+@font-face {
+  font-family: 'Lato';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Lato-Bold.woff') format('woff');
+}
+@font-face {
+  font-family: 'Lato';
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/Lato-Black.woff') format('woff');
+}
+@font-face {
+  font-family: 'Fondamento';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Fondamento-Regular.woff') format('woff');
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--size-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--text-brand);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Ikony Lucide: jedna grubość linii w całej aplikacji. */
+  svg.lucide {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    stroke-width: var(--icon-stroke);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Elementy, na które fokus przenosi tylko program (treść ekranu, tytuł kroku) – bez obwódki. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

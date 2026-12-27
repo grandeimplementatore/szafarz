@@ -1,0 +1,369 @@
+/* Elementy charakterystyczne dla pojedynczych ekranów. */
+@layer components {
+  /* ---------- strona główna ---------- */
+  .hero {
+    @apply relative isolate flex flex-col items-center justify-center gap-2 overflow-hidden text-center;
+    min-height: 15rem;
+    padding: var(--space-6) var(--space-4);
+    background: #2b3643 url('/img/kosciol.webp') center / cover no-repeat;
+    color: #ffffff;
+  }
+  .hero::before {
+    @apply absolute inset-0 -z-10;
+    content: '';
+    background: rgb(20 24 30 / 0.62);
+  }
+  .hero__title {
+    max-width: 22ch;
+    font-size: var(--size-hero);
+  }
+  .tiles {
+    @apply grid gap-3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile {
+    @apply flex flex-col items-start gap-2 no-underline;
+    padding: var(--space-4);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-surface);
+    transition: transform var(--motion);
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+  }
+  .tile__icon {
+    @apply grid place-items-center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-item);
+    background: var(--surface-accent);
+    color: var(--text-accent);
+    font-size: 1.125rem;
+  }
+  .tile__title {
+    font-size: 1.1875rem;
+  }
+  .readings__day {
+    @apply flex items-center gap-2;
+    font-size: var(--size-small);
+  }
+  .liturgical-dot {
+    @apply flex-none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--field-border);
+    border-radius: 50%;
+  }
+  .liturgical-dot--green {
+    background: var(--liturgical-green);
+  }
+  .liturgical-dot--violet {
+    background: var(--liturgical-violet);
+  }
+  .liturgical-dot--white {
+    background: var(--liturgical-white);
+  }
+  .liturgical-dot--red {
+    background: var(--liturgical-red);
+  }
+  .readings__quote {
+    font-family: var(--font-reading);
+    font-size: var(--size-large);
+    font-style: italic;
+  }
+  .definition-rows > div {
+    @apply flex justify-between gap-4;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .definition-rows > div:last-child {
+    border-bottom: 0;
+  }
+  .definition-rows dd {
+    @apply text-right font-bold;
+  }
+
+  /* ---------- harmonogram ---------- */
+  .month {
+    @apply flex flex-col gap-3;
+  }
+  .section-title {
+    color: var(--text-brand);
+    font-size: var(--size-title);
+  }
+  .term {
+    @apply grid gap-3;
+    padding: var(--space-4);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+    box-shadow: var(--shadow-surface);
+  }
+  .term--next {
+    box-shadow:
+      inset 0 0 0 2px var(--text-accent),
+      var(--shadow-surface);
+  }
+  .term__date {
+    @apply flex items-center gap-3;
+  }
+  .term__day {
+    min-width: 2.25rem;
+    font-size: var(--size-title);
+    font-weight: 900;
+    text-align: center;
+  }
+  .term__cells {
+    @apply grid gap-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .assignment {
+    @apply flex min-w-0 flex-col items-start justify-center text-left;
+    min-height: 3.5rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-field);
+    background: var(--surface-muted);
+  }
+  button.assignment:hover {
+    border-color: var(--field-border);
+  }
+  .assignment--changed {
+    border-color: var(--warning-line);
+  }
+  .assignment--selected {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .assignment__label {
+    @apply flex items-center gap-1;
+    font-size: var(--size-caption);
+  }
+  .assignment__name {
+    @apply font-bold;
+    overflow-wrap: anywhere;
+  }
+  .bars {
+    @apply flex flex-col gap-3;
+  }
+  .bar {
+    @apply grid items-center gap-3;
+    grid-template-columns: 2.5rem 1fr 2rem;
+    font-weight: 700;
+  }
+  .bar__meter {
+    @apply w-full appearance-none overflow-hidden border-0;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+  }
+  .bar__meter::-webkit-progress-bar {
+    background: var(--surface-muted);
+  }
+  .bar__meter::-webkit-progress-value {
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+  }
+  .bar__meter::-moz-progress-bar {
+    background: var(--brand);
+  }
+  .bullets {
+    @apply flex list-disc flex-col gap-2 pl-5;
+    font-size: var(--size-small);
+  }
+
+  /* ---------- chorzy ---------- */
+  .patient {
+    @apply flex flex-col gap-3;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    box-shadow: var(--shadow-surface);
+  }
+  .patient__head {
+    @apply flex items-start justify-between gap-3;
+  }
+  .patient__name {
+    font-family: var(--font-sans);
+    font-size: var(--size-large);
+    font-weight: 900;
+    overflow-wrap: anywhere;
+  }
+  .patient__actions {
+    @apply grid gap-1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
+  .patient__action {
+    @apply flex flex-col items-center justify-center gap-1 text-center font-bold no-underline;
+    min-height: 3.5rem;
+    border-radius: var(--radius-field);
+    color: var(--text);
+    font-size: var(--size-caption);
+  }
+  .patient__action:hover {
+    background: var(--surface-muted);
+  }
+  .patient__action--danger {
+    color: var(--danger-text);
+  }
+  /* Zamaskowane nazwisko: litery są już zastąpione znakiem x, rozmycie to tylko sygnał wizualny. */
+  .masked {
+    filter: blur(4px);
+    user-select: none;
+  }
+
+  /* ---------- obrzęd ---------- */
+  .rite {
+    @apply flex flex-col gap-6;
+  }
+  .rite__step {
+    @apply grid gap-3;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+  .rite__number {
+    @apply grid place-items-center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--text-brand);
+    border-radius: 50%;
+    color: var(--text-brand);
+    font-weight: 900;
+  }
+  .rite__body {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+  .rite__step-title {
+    font-size: 1.375rem;
+  }
+  .rite-text {
+    --rite-size: 1.125rem;
+    @apply flex flex-col gap-3;
+  }
+  .rite-text--large {
+    --rite-size: 1.5rem;
+  }
+  .rite-text__speaker {
+    @apply block;
+    color: var(--text-accent);
+    font-size: var(--size-caption);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .rite-text__speaker--minister {
+    color: var(--text-brand);
+  }
+  .rite-text__line {
+    font-family: var(--font-reading);
+    font-size: var(--rite-size);
+    white-space: pre-line;
+  }
+  .rite-text__rubric {
+    color: var(--text-brand);
+    font-size: calc(var(--rite-size) * 0.875);
+    font-style: italic;
+  }
+  .rite-text__alternative {
+    @apply flex items-center gap-3 font-bold;
+    color: var(--text-brand);
+    font-size: var(--size-small);
+  }
+  .rite-text__alternative::before,
+  .rite-text__alternative::after {
+    @apply flex-1;
+    content: '';
+    border-top: 1px solid var(--line);
+  }
+  .rite-text__reference {
+    @apply font-bold;
+    font-size: calc(var(--rite-size) * 0.875);
+  }
+  .steps {
+    @apply mx-auto flex w-full flex-col gap-5;
+    max-width: 44rem;
+  }
+  .steps__progress {
+    @apply w-full appearance-none overflow-hidden border-0;
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+  }
+  .steps__progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  .steps__progress::-webkit-progress-value {
+    background: var(--brand);
+    transition: width var(--motion);
+  }
+  .steps__progress::-moz-progress-bar {
+    background: var(--brand);
+  }
+  .steps__nav {
+    @apply sticky grid grid-cols-2 gap-3;
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 0.75rem);
+  }
+  .steps__nav .button {
+    min-height: 3.25rem;
+    font-size: var(--size-body);
+    box-shadow: var(--shadow-surface);
+  }
+
+  /* ---------- wspólnota ---------- */
+  .prose {
+    @apply flex flex-col gap-4;
+    max-width: 65ch;
+    font-size: var(--size-large);
+    line-height: 1.6;
+  }
+
+  /* ---------- ustawienia ---------- */
+  .audit__change {
+    font-size: var(--size-small);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- logowanie ---------- */
+  .login {
+    @apply grid place-items-center;
+    min-height: 100dvh;
+    padding: var(--space-4);
+    background: #2b3643 url('/img/kosciol.webp') center / cover no-repeat;
+  }
+  .login__card {
+    @apply w-full;
+    max-width: 26rem;
+    box-shadow: var(--shadow-raised);
+  }
+  .login__logo {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-item);
+  }
+
+  .planner-lists {
+    @apply grid items-start gap-5;
+  }
+
+  @media (width >= 48rem) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .tile {
+      padding: var(--space-5);
+    }
+    .term {
+      @apply items-center;
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+    .term__cells,
+    .district-picker {
+      grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    }
+    .planner-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

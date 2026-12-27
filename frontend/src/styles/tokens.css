@@ -1,0 +1,122 @@
+/* Design System: wszystkie powtarzalne wartości. Komponenty korzystają wyłącznie z tych zmiennych.
+ * Kolory marki pochodzą ze strony parafii (ceglasty i granat), układ i neutralne tła – z Apple HIG. */
+@theme {
+  --font-sans: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fondamento', Georgia, serif;
+  --font-reading: Georgia, 'Times New Roman', serif;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* marka (tła z białym tekstem, kontrast ≥ 4,5:1) */
+  --brand: #a9442f;
+  --brand-hover: #92381f;
+  --navy: #003c60;
+  --on-brand: #ffffff;
+
+  /* tekst */
+  --text: #1d1d1f;
+  --text-secondary: #56565b;
+  --text-brand: #a03d29;
+  --text-accent: #003c60;
+
+  /* powierzchnie */
+  --page: #f5f5f7;
+  --surface: #ffffff;
+  --surface-muted: #f5f5f7;
+  --surface-accent: #e8eef3;
+  --header: rgb(169 68 47 / 0.96);
+  --tabbar: rgb(255 255 255 / 0.94);
+
+  /* linie: field-border ma ≥ 3:1 (WCAG 1.4.11) */
+  --line: #dededf;
+  --field-border: #86868b;
+  --focus: #0066b3;
+
+  /* stany */
+  --danger: #b3261e;
+  --danger-surface: #fdf0ee;
+  --danger-text: #8c1d17;
+  --success-surface: #ebf6ef;
+  --success-text: #1b5a37;
+  --warning-surface: #fff4dd;
+  --warning-text: #704000;
+  --warning-line: #b86e00;
+
+  /* kolory liturgiczne */
+  --liturgical-green: #2e7d4f;
+  --liturgical-violet: #7a4bb3;
+  --liturgical-white: #c9a227;
+  --liturgical-red: #c0352b;
+
+  /* skala typografii */
+  --size-caption: 0.8125rem;
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-large: 1.125rem;
+  --size-title: 1.5rem;
+  --size-hero: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+
+  /* odstępy (siatka 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* kształt, cień, ruch */
+  --radius-field: 0.625rem;
+  --radius-item: 0.875rem;
+  --radius-surface: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-surface: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.05);
+  --shadow-raised: 0 12px 40px rgb(0 0 0 / 0.18);
+  --motion: 180ms ease-out;
+
+  /* wymiary */
+  --touch: 2.75rem;
+  --icon-stroke: 1.75;
+  --content: 70rem;
+  --tabbar-height: 3.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #b04a34;
+    --brand-hover: #c25841;
+    --navy: #0b4a72;
+
+    --text: #f5f5f7;
+    --text-secondary: #aeaeb4;
+    --text-brand: #f2937c;
+    --text-accent: #9ccbee;
+
+    --page: #101011;
+    --surface: #1d1d1f;
+    --surface-muted: #2a2a2d;
+    --surface-accent: #22323e;
+    --header: rgb(29 29 31 / 0.94);
+    --tabbar: rgb(29 29 31 / 0.94);
+
+    --line: #3a3a3d;
+    --field-border: #85858b;
+    --focus: #6cb8f5;
+
+    --danger: #c93a31;
+    --danger-surface: #3a1a18;
+    --danger-text: #ffb4ab;
+    --success-surface: #17301f;
+    --success-text: #9fdcb5;
+    --warning-surface: #382a10;
+    --warning-text: #ffd48a;
+    --warning-line: #d9962f;
+
+    --shadow-surface: none;
+    --shadow-raised: 0 12px 40px rgb(0 0 0 / 0.6);
+  }
+}

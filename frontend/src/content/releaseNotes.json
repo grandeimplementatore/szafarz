@@ -1,0 +1,56 @@
+[
+  {
+    "version": "4.0.0",
+    "date": "2026-12-27",
+    "title": "Nowa budowa aplikacji i lepsza ochrona danych chorych",
+    "changes": [
+      "Aplikacja została zbudowana od nowa w technologiach uzgodnionych dla projektu. Dane pozostały bez zmian.",
+      "Dane chorych nie są już zapisywane na telefonach. Kopie z poprzednich wersji usuwają się same przy pierwszym otwarciu aplikacji. Do pracy potrzebny jest internet.",
+      "„Wyloguj” od razu kończy dostęp tego urządzenia także po stronie serwera. Po aktualizacji każdy loguje się ponownie, jeden raz.",
+      "Nowy, spójny wygląd: menu na dole ekranu telefonu i tryb ciemny.",
+      "Zamiana szafarza i edycja chorego otwierają się w jednakowych, czytelnych oknach.",
+      "Wizyty można planować tylko na najbliższą niedzielę, a minionych terminów nie da się zmienić w Harmonogramie. Pilnuje tego także serwer.",
+      "Nowy kafelek „Release Notes” z historią zmian."
+    ]
+  },
+  {
+    "version": "3.1.0",
+    "date": "2026-11-28",
+    "title": "Hasło wspólnoty i praca kilku osób naraz",
+    "changes": [
+      "Cała aplikacja jest dostępna dopiero po podaniu hasła wspólnoty.",
+      "Kilka osób może pracować jednocześnie; aplikacja ostrzega, gdy ktoś zmienił te same dane.",
+      "Log zmian i historia harmonogramu są usuwane po wybranym okresie.",
+      "Długie listy w Ustawieniach wczytują się po 20 pozycji."
+    ]
+  },
+  {
+    "version": "3.0.0",
+    "date": "2026-11-28",
+    "title": "Ustawienia i log zmian",
+    "changes": [
+      "Nowa strona Ustawienia: szafarze, osiedla i terminy harmonogramu, chroniona osobnym hasłem.",
+      "Możliwość domyślnego ukrywania nazwisk chorych.",
+      "Log zmian: co, kiedy i na jaką wartość zmieniono.",
+      "„Słowo na dziś” pobierane ze strony Archidiecezji Katowickiej."
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-11-26",
+    "title": "Ikona aplikacji i porządki w wyglądzie",
+    "changes": [
+      "Ikona aplikacji na ekran główny telefonu: kielich z Hostią.",
+      "Poprawiony nagłówek i układ przycisków na liście chorych."
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11-25",
+    "title": "Pierwsza wersja aplikacji",
+    "changes": [
+      "Harmonogram wizyt, Planner, lista chorych, teksty obrzędów i strona wspólnoty.",
+      "Wspólne dane dla wszystkich urządzeń."
+    ]
+  }
+]

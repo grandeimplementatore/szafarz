@@ -1,0 +1,176 @@
+/* Układ wspólny dla ekranów: nagłówek, nawigacja, treść, stopka. Najpierw telefon, potem większe ekrany. */
+@layer components {
+  /* Stopka zawsze na dole okna, także przy krótkiej treści. */
+  #root {
+    @apply flex flex-col;
+    min-height: 100dvh;
+  }
+  .content {
+    @apply flex-1;
+  }
+
+  .skip-link {
+    @apply fixed z-50;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-field);
+    background: var(--surface);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .header {
+    @apply sticky top-0 z-40;
+    padding-top: env(safe-area-inset-top);
+    background: var(--header);
+    color: var(--on-brand);
+    /* Bez backdrop-filter na telefonie: utworzyłby układ odniesienia dla paska kart (position: fixed). */
+  }
+  .header__inner {
+    @apply mx-auto flex items-center justify-between gap-4;
+    max-width: var(--content);
+    min-height: 3.75rem;
+    padding: 0 var(--space-4);
+  }
+  .header__brand {
+    @apply flex min-w-0 items-center gap-3 no-underline;
+    min-height: var(--touch);
+    color: inherit;
+  }
+  .header__logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+  }
+  .header__name {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.15;
+  }
+  .header__parish {
+    @apply block;
+    font-family: var(--font-sans);
+    font-size: var(--size-caption);
+  }
+  .header :focus-visible,
+  .hero :focus-visible,
+  .footer :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* Nawigacja: na telefonie pasek kart na dole ekranu, od 1024 px w nagłówku. */
+  .nav {
+    @apply fixed inset-x-0 bottom-0 z-40 flex justify-around;
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--tabbar);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+  .nav__link {
+    @apply flex flex-1 flex-col items-center justify-center gap-0.5 no-underline;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .nav__link[aria-current='page'] {
+    color: var(--text-brand);
+  }
+
+  .main {
+    @apply mx-auto flex w-full flex-col gap-5;
+    max-width: var(--content);
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+  /* Dwie kolumny: treść główna i panel boczny. */
+  .columns {
+    @apply grid items-start gap-5;
+  }
+  .columns__side,
+  .columns__main {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+
+  .page-header {
+    @apply flex flex-wrap items-end justify-between gap-3;
+  }
+  .page-header__title {
+    color: var(--text-brand);
+    font-size: var(--size-hero);
+  }
+
+  .offline {
+    @apply flex items-center justify-center gap-2 text-center font-bold;
+    padding: var(--space-2) var(--space-4);
+    background: var(--warning-surface);
+    color: var(--warning-text);
+    font-size: var(--size-small);
+  }
+
+  .footer {
+    background: var(--navy);
+    color: var(--on-brand);
+    font-size: var(--size-small);
+  }
+  .footer__inner {
+    @apply mx-auto flex flex-wrap items-start justify-between gap-5;
+    max-width: var(--content);
+    padding: var(--space-6) var(--space-4)
+      calc(var(--space-6) + var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+  .footer__name {
+    font-family: var(--font-display);
+    font-size: var(--size-large);
+  }
+  .footer a,
+  .footer__button {
+    @apply inline-flex items-center gap-2 underline;
+    min-height: var(--touch);
+    color: inherit;
+  }
+
+  @media (width >= 64rem) {
+    .header {
+      backdrop-filter: saturate(160%) blur(16px);
+    }
+    .nav {
+      @apply static justify-end gap-1;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      backdrop-filter: none;
+    }
+    .nav__link {
+      @apply flex-none flex-row gap-2;
+      min-height: var(--touch);
+      padding: 0 0.75rem;
+      border-radius: var(--radius-pill);
+      color: var(--on-brand);
+      font-size: var(--size-small);
+    }
+    .nav__link:hover {
+      background: rgb(0 0 0 / 0.14);
+    }
+    .nav__link[aria-current='page'] {
+      background: rgb(0 0 0 / 0.24);
+      color: var(--on-brand);
+    }
+    .main {
+      padding-top: var(--space-6);
+    }
+    .columns {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+    .toast {
+      bottom: 1.5rem;
+    }
+    .footer__inner {
+      padding-bottom: var(--space-6);
+    }
+  }
+}

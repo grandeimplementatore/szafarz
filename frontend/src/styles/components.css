@@ -1,0 +1,302 @@
+/* Komponenty wielokrotnego użytku (src/components/ui). */
+@layer components {
+  /* ---------- przyciski ---------- */
+  .button {
+    @apply inline-flex items-center justify-center gap-2 text-center font-bold no-underline;
+    min-height: var(--touch);
+    padding: 0 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--size-small);
+    transition:
+      background-color var(--motion),
+      border-color var(--motion);
+  }
+  .button--primary {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .button--primary:hover {
+    background: var(--brand-hover);
+  }
+  .button--secondary {
+    border-color: var(--field-border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .button--secondary:hover {
+    background: var(--surface-muted);
+  }
+  .button--danger {
+    background: var(--danger);
+    color: var(--on-brand);
+  }
+  .button--quiet {
+    padding: 0 0.75rem;
+    color: var(--text-brand);
+  }
+  .button--quiet:hover {
+    background: var(--surface-muted);
+  }
+  .button--icon {
+    width: var(--touch);
+    padding: 0;
+  }
+
+  /* ---------- karty ---------- */
+  .card {
+    @apply flex flex-col gap-4;
+    padding: var(--space-5);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    box-shadow: var(--shadow-surface);
+  }
+  .card__header {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .card__title {
+    font-size: var(--size-title);
+  }
+
+  /* ---------- formularze ---------- */
+  .field {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+  .field__label {
+    font-size: var(--size-small);
+    font-weight: 700;
+  }
+  .field__control {
+    @apply w-full;
+    min-height: var(--touch);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-field);
+    background: var(--surface);
+    color: var(--text);
+    /* 16 px – mniejsza czcionka powoduje przybliżanie strony na iPhonie */
+    font-size: var(--size-body);
+  }
+  .field__control:disabled {
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  textarea.field__control {
+    min-height: 6rem;
+  }
+  .form {
+    @apply flex flex-col gap-4;
+  }
+  .form__grid {
+    @apply grid gap-3;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .form__wide {
+    grid-column: 1 / -1;
+  }
+  .form__actions {
+    @apply flex flex-wrap gap-2;
+  }
+  .checkbox {
+    @apply flex items-start gap-3;
+    min-height: var(--touch);
+  }
+  .checkbox__input {
+    @apply flex-none;
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--brand);
+  }
+  .checkbox__hint {
+    @apply block;
+    color: var(--text-secondary);
+    font-size: var(--size-small);
+  }
+
+  /* ---------- wybór: pigułki i kafelki osiedli ---------- */
+  .chips {
+    @apply flex flex-wrap gap-2;
+  }
+  .chip {
+    min-height: var(--touch);
+    padding: 0 1rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: var(--size-small);
+    font-weight: 700;
+    transition: background-color var(--motion);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .district-picker {
+    @apply grid gap-2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .district-picker__item {
+    @apply flex min-w-0 flex-col items-center text-center;
+    padding: var(--space-3) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+    transition: background-color var(--motion);
+  }
+  .district-picker__item[aria-pressed='true'] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .district-picker__code {
+    font-size: var(--size-large);
+    font-weight: 900;
+  }
+  .district-picker__detail {
+    @apply max-w-full truncate;
+    font-size: var(--size-caption);
+  }
+
+  /* ---------- etykiety ---------- */
+  .badge {
+    @apply inline-flex flex-none items-center justify-center gap-1;
+    min-width: 2.25rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-accent);
+    color: var(--text-accent);
+    font-size: var(--size-caption);
+    font-weight: 900;
+  }
+  .badge--warning {
+    background: var(--warning-surface);
+    color: var(--warning-text);
+  }
+  .eyebrow {
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--size-caption);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .muted {
+    color: var(--text-secondary);
+    font-size: var(--size-small);
+  }
+
+  /* ---------- komunikaty i stany ---------- */
+  .notice {
+    @apply flex items-start gap-3;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-item);
+    background: var(--surface-accent);
+    color: var(--text-accent);
+    font-size: var(--size-small);
+    white-space: pre-line;
+  }
+  .notice--error {
+    background: var(--danger-surface);
+    color: var(--danger-text);
+  }
+  .notice--success {
+    background: var(--success-surface);
+    color: var(--success-text);
+  }
+  .notice--warning {
+    background: var(--warning-surface);
+    color: var(--warning-text);
+  }
+  .state {
+    @apply flex flex-col items-center justify-center gap-3 text-center;
+    padding: var(--space-6) var(--space-4);
+    color: var(--text-secondary);
+  }
+  .spinner {
+    animation: spin 1s linear infinite;
+  }
+  .toast {
+    @apply fixed z-50 flex items-center gap-2 font-bold;
+    left: 50%;
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 1rem);
+    max-width: calc(100vw - 2rem);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--navy);
+    color: var(--on-brand);
+    box-shadow: var(--shadow-raised);
+    font-size: var(--size-small);
+    transform: translateX(-50%);
+    animation: toast-in var(--motion);
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 0.5rem);
+    }
+  }
+
+  /* ---------- okno dialogowe (natywny <dialog>) ---------- */
+  .dialog {
+    @apply m-auto flex-col gap-4;
+    width: min(100% - 2rem, 34rem);
+    max-height: calc(100dvh - 2rem);
+    padding: var(--space-5);
+    border: 0;
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-raised);
+  }
+  .dialog[open] {
+    display: flex;
+  }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  .dialog__header {
+    @apply flex items-start justify-between gap-3;
+  }
+  .dialog__title {
+    font-size: var(--size-title);
+  }
+
+  /* ---------- listy ---------- */
+  .rows {
+    @apply flex flex-col;
+  }
+  .row {
+    @apply flex items-center gap-3;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .row__main {
+    @apply flex min-w-0 flex-1 flex-col;
+    overflow-wrap: anywhere;
+  }
+  .row__title {
+    font-weight: 700;
+  }
+  .row__actions {
+    @apply flex flex-none flex-wrap justify-end gap-1;
+  }
+  .row--link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .row--link:hover .row__title {
+    text-decoration: underline;
+  }
+
+  /* Rozwijana część listy (<details>). */
+  .summary {
+    @apply cursor-pointer font-bold;
+    min-height: var(--touch);
+    padding: 0.625rem 0;
+    color: var(--text-brand);
+  }
+}
